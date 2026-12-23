@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 
@@ -546,6 +547,73 @@ mobile devices.
     </div>
   </footer>
 
+  <!-- Bug Hunt runs over the live portfolio. -->
+  <button type="button" id="gm-toggle" aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 22 14" aria-hidden="true">
+      <path id="gm-controller" fill="currentColor" fill-rule="evenodd"
+        d="M3 0h5v2h6V0h5v2h2v4h1v7h-2v1h-3v-2h-2v-2H7v2H5v2H2v-1H0V6h1V2h2z M5 4v2H3v2h2v2h2V8h2V6H7V4z M16 4h2v2h-2z M13 7h2v2h-2z"/>
+    </svg>
+    Play game
+  </button>
+  <dialog id="gm-game" aria-labelledby="gm-title" aria-describedby="gm-instructions">
+    <header id="gm-hud">
+      <h2 id="gm-title">
+        <svg viewBox="0 0 22 14" aria-hidden="true"><use href="#gm-controller"/></svg>
+        Bug <em>Hunt</em>
+      </h2>
+      <div class="gm-stats">
+        <div class="gm-progress" aria-hidden="true"></div>
+        <span role="status" aria-atomic="true">
+          Stage <b id="gm-stage">1</b>/10
+          <span class="gm-label"><b id="gm-score">0</b>/<span id="gm-goal">3</span> bugs</span>
+        </span>
+        <span class="gm-time">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 7v5l3 1m3-8 2-2"/></svg>
+          <span id="gm-clock">00:00</span>
+        </span>
+      </div>
+      <div class="gm-actions">
+        <button type="button" id="gm-pause" aria-label="Pause game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>
+        </button>
+        <button type="button" id="gm-exit" title="Exit to portfolio (Esc)">
+          <span>Exit to portfolio</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </header>
+    <p class="gm-sr" id="gm-instructions">
+      Catch the bugs on each of ten stages. Jump over coral spikes. Each catch saves your progress
+      for the current run. Use the left and right arrow keys or A and D
+      to move. Jump with Space, W or the up arrow. Press P to pause and Escape to exit.
+    </p>
+    <canvas id="gm-canvas" tabindex="-1" autofocus aria-label="Bug Hunt play area"></canvas>
+    <div id="gm-pad">
+      <button type="button" data-move="left" aria-label="Move left">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+      <button type="button" data-move="right" aria-label="Move right">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+      <span class="gm-move">Move</span>
+      <button type="button" data-move="jump" aria-label="Jump">
+        <span>Space</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </button>
+      <span>Jump</span>
+    </div>
+    <div id="gm-overlay" hidden>
+      <div class="gm-card">
+        <svg viewBox="0 0 22 14" aria-hidden="true"><use href="#gm-controller"/></svg>
+        <h3 id="gm-message"></h3>
+        <p id="gm-result"></p>
+        <button type="button" id="gm-continue"></button>
+        <button type="button" id="gm-back">Exit to portfolio</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/game.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

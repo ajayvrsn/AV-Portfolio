@@ -22,6 +22,22 @@ The current implementation also includes:
 - A scroll-progress indicator
 - Contact form error handling for failed Formspree requests
 
+### Bug Hunt
+
+Select **Play game** for a roughly five-minute run through ten stages.
+Catch all 58 bugs by moving with **← / →** or **A / D** and jumping with
+**Space**, **↑** or **W**. On touchscreens, hold a direction and tap the
+up arrow to jump. You can also tap the track to move.
+
+Jump over coral spikes and land on bugs marked **Land on me!**. A missed
+jump returns you to the last catch. After three misses, the spikes shrink
+until you catch that bug.
+
+Press **P** to pause. **Exit to portfolio** or **Esc** ends the run and
+returns you to your starting scroll position. The timer runs from the
+first move to the final catch, excluding pauses. Best times stay in the
+current browser.
+
 ---
 
 ## Project Structure
@@ -30,9 +46,11 @@ The current implementation also includes:
 portfolio/
 ├── index.html          ← All page content (sections, nav, footer)
 ├── css/
-│   └── style.css       ← All styles (variables, layout, animations, responsive)
+│   ├── style.css       ← Portfolio styles and theme variables
+│   └── game.css        ← Bug Hunt controls and overlays
 ├── js/
-│   └── main.js         ← All interactivity (9 modules, each documented)
+│   ├── main.js         ← Portfolio interactions
+│   └── game.js         ← Bug Hunt stages, controls and sprite animation
 └── assets/
     └── photo.jpg       ← YOUR PHOTO — add this file (see Step 3 below)
 ```
