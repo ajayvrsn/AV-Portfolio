@@ -113,6 +113,16 @@ html.gm-active { overflow: hidden; scroll-behavior: auto; }
 .gm-progress .fixed { background: var(--gold); animation: gm-pop 0.35s var(--ease); }
 @keyframes gm-pop { 50% { transform: scaleY(1.55); } }
 .gm-label { color: var(--ink-2); margin-left: 0.6rem; }
+.gm-hearts { display: inline-flex; gap: 3px; vertical-align: middle; }
+.gm-hearts i {
+  width: 14px;
+  height: 12px;
+  background: var(--gold);
+  clip-path: polygon(0 17%, 14% 17%, 14% 0, 43% 0, 43% 17%, 57% 17%, 57% 0, 86% 0,
+    86% 17%, 100% 17%, 100% 50%, 86% 50%, 86% 67%, 71% 67%, 71% 83%, 57% 83%,
+    57% 100%, 43% 100%, 43% 83%, 29% 83%, 29% 67%, 14% 67%, 14% 50%, 0 50%);
+}
+.gm-hearts .spent { background: var(--paper-4); }
 .gm-actions { gap: 0.65rem; }
 .gm-actions button { height: 42px; min-width: 42px; border: 1px solid var(--paper-4); }
 #gm-exit { padding: 0 0.9rem 0 1.2rem; }

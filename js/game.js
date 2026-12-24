@@ -18,6 +18,7 @@
     seesaw: [{ at: 0.3, pulse: true }, { at: 0.68, pulse: true, phase: Math.PI }],
     ripple: [{ at: 0.31, pulse: true, slide: 0.05 }, { at: 0.68, pulse: true, phase: Math.PI }],
     finale: [{ at: 0.3, slide: 0.05 }, { at: 0.67, slide: 0.05 }],
+    opening: [{ at: 0.26, pulse: true }],
   };
   const levels = [
     ['.hero-desc', [
@@ -51,8 +52,7 @@
       ['fly', 'weave'], ['dodge', 'ripple'], ['dive', 'finale'],
     ]],
     ['.contact-info', [
-      ['dive', 'chase'], ['fly', 'switch'], ['hop', 'finale'], ['dive', 'pair'],
-      ['fly', 'weave'], ['stomp', 'finale'], ['fly', 'finale'],
+      ['stomp', 'clear'], ['stomp', 'opening'], ['dodge', 'clear'],
     ]],
   ];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,6 +70,9 @@
   const resume = document.getElementById('gm-continue');
   const progress = game.querySelector('.gm-progress');
   const bars = levels.map(() => progress.appendChild(document.createElement('i')));
+  const health = document.getElementById('gm-health');
+  const hearts = game.querySelector('.gm-hearts');
+  const lives = levels[levels.length - 1][1].map(() => hearts.appendChild(document.createElement('i')));
   const buttons = [...pad.querySelectorAll('button')];
 
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -79,7 +82,7 @@
   let width, height, pixel, left, span, jumpHeight, floors, colors, outline;
   let player, bug, level, age, started, caught, particles;
   let previous, raf, returnY, destination, launchX, targetX;
-  let round, motion, hazards, rewind, misses, dodgeAt;
+  let round, motion, hazards, rewind, misses, dodgeAt, wave;
   const held = new Map();
 
   // Measure only when layout changes. Horizontal positions are fractions of
@@ -119,12 +122,20 @@
 
   const roundCount = () => levels[level][1].length;
   const cleared = () => caught !== null && round === roundCount() - 1;
+  const bossFight = () => level === levels.length - 1;
 
   function updateScore() {
     const fixed = round + (caught === null ? 0 : 1);
     stage.textContent = level + 1;
     goal.textContent = roundCount();
     score.textContent = fixed;
+    document.getElementById('gm-bugs').hidden = bossFight();
+    document.getElementById('gm-boss').hidden = !bossFight();
+    if (bossFight()) {
+      const remaining = roundCount() - fixed;
+      health.textContent = remaining + (remaining === 1 ? ' hit left' : ' hits left');
+      lives.forEach((heart, i) => heart.classList.toggle('spent', i >= remaining));
+    }
     bars.forEach((bar, i) => {
       bar.classList.toggle('fixed', i < level || (i === level && cleared()));
       bar.classList.toggle('current', i === level && !cleared());
@@ -152,14 +163,29 @@
     const [movement, course] = levels[level][1][round];
     motion = movement;
     hazards = courses[course].map(spec => ({ ...spec }));
+    wave = bossFight() ? { firedAt: null } : null;
+    if (wave) hazards.push(wave);
     placeTargets();
     updateScore();
+  }
+
+  // The boss waits for the player to advance. Its second wave starts after
+  // the opening spikes, leaving enough space to land between the two jumps.
+  function placeWave() {
+    const dir = Math.sign(targetX - launchX);
+    const distance = (player.x - launchX) * dir;
+    if (wave.firedAt === null && !bug.escaping && distance >= (round === 1 ? 0.32 : 0.08)) {
+      wave.firedAt = age;
+    }
+    const travel = wave.firedAt === null ? 0 : (age - wave.firedAt) * waveSpeed;
+    wave.x = targetX - dir * (0.13 + travel);
+    wave.height = wave.firedAt !== null && wave.x > 0 && wave.x < 1 ? 1 : 0;
   }
 
   function placeTargets() {
     const phase = age * (1.5 + level * 0.21) + round;
     const range = motion === 'stomp' ? 0.038 : 0.034 + level * 0.005;
-    const travel = reduced.matches ? 0 : Math.sin(phase) * range;
+    const travel = reduced.matches || bossFight() ? 0 : Math.sin(phase) * range;
     let lift = 0;
     if (motion === 'hop') lift = Math.max(0, Math.sin(phase * 1.4)) * 0.68;
     if (motion === 'fly') lift = 0.78 + (reduced.matches ? 0 : Math.sin(phase * 1.4) * 0.12);
@@ -172,6 +198,10 @@
       bug.escaping = progress < 1;
     }
     for (const h of hazards) {
+      if (h === wave) {
+        placeWave();
+        continue;
+      }
       const offset = h.slide && !reduced.matches ? h.slide * Math.sin(phase * 0.72 + h.at * 4) : 0;
       // Keep the spikes in place when a dodging bug reverses the route.
       h.x = mix(launchX, targetX, dodgeAt === null ? h.at + offset : 1 - h.at - offset);
@@ -181,7 +211,7 @@
 
   const trackX = position => left + position * span;
   const jumpArc = () => 4 * player.jump * (1 - player.jump);
-  const finished = () => level === levels.length - 1 && cleared();
+  const finished = () => bossFight() && cleared();
   function burst(x, y, count) {
     if (reduced.matches) return;
     for (let i = 0; i < count; i++) {
@@ -206,11 +236,20 @@
   const dropDuration = 0.72;
   const jumpDuration = 0.94;
   const retryDuration = 0.46;
+  const retreatDuration = 0.9;
   // Keep the jump window consistent across screen sizes. A few misses
   // shrink this crossing's spikes until the player reaches the next bug.
   const runSpeed = 0.255; // fraction of the track per second
+  const waveSpeed = 0.17;
   const spikeWidth = () => span * (misses >= 3 ? 0.065 : level < 3 ? 0.085 : 0.095);
   const spikeHeight = h => h.height * jumpHeight * (level < 3 || misses >= 3 ? 0.22 : 0.27);
+  const bossUnit = () => Math.round(Math.min(2 * pixel, jumpHeight / 20, span / 52));
+
+  function transitionDuration() {
+    if (reduced.matches) return dropDelay;
+    if (bossFight()) return retreatDuration;
+    return cleared() ? dropDelay + dropDuration : dropDelay;
+  }
 
   function step(dt) {
     if (!rewind) age += dt;
@@ -229,6 +268,10 @@
         player.x = launchX;
         player.jump = 0;
         player.land = 0.16;
+        if (bossFight()) {
+          wave.firedAt = null;
+          placeWave();
+        }
       }
       return;
     }
@@ -237,7 +280,7 @@
       caught += dt;
       if (finished()) {
         if (caught >= 0.7) showOverlay();
-      } else if (caught >= dropDelay + (cleared() && !reduced.matches ? dropDuration : 0)) {
+      } else if (caught >= transitionDuration()) {
         if (cleared()) {
           level++;
           round = 0;
@@ -292,19 +335,22 @@
       // The far end becomes the checkpoint, even if the return trip takes retries.
       dodgeAt = age;
       [launchX, targetX] = [targetX, launchX];
+      if (bossFight()) wave.firedAt = null;
       destination = null;
       placeTargets();
       return;
     }
     if (bug.escaping) return;
-    const canCatch = motion === 'stomp'
-      ? player.jump > 0.5 && air <= pixel * 13
+    const size = bossFight() ? bossUnit() : pixel;
+    const canCatch = motion === 'stomp' || bossFight()
+      ? player.jump > 0.5 && air <= size * 13
       : Math.abs(bug.lift * jumpHeight - air - pixel * 3) < pixel * 14;
-    if (canCatch && Math.abs(bug.x - player.x) * span < Math.min(pixel * 15, span * 0.115)) {
+    const reach = bossFight() ? size * 7 + pixel * 6 : pixel * 15;
+    if (canCatch && Math.abs(bug.x - player.x) * span < Math.min(reach, span * 0.115)) {
       caught = 0;
       player.speed = 0;
       destination = null;
-      burst(trackX(bug.x), floors[level].y - bug.lift * jumpHeight - pixel * 7, 28);
+      burst(trackX(bug.x), floors[level].y - bug.lift * jumpHeight - size * 7, bossFight() ? 46 : 28);
       updateScore();
     }
   }
@@ -341,6 +387,13 @@
     'krkkwwkkkwwkkrk',
     '.krkkkkkkkkkrk.',
     '..kkkkkkkkkkk..',
+  ];
+  const crown = [
+    '....k....',
+    'k..krk..k',
+    'krkrrrkrk',
+    'krrrwrrrk',
+    'kkkkkkkkk',
   ];
 
   function rect(x, y, w, h, fill) {
@@ -392,10 +445,11 @@
     ctx.restore();
   }
 
-  function drawBug(x, y, t) {
+  function drawBug(x, y, t, airborne = false) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
-    ctx.scale(pixel, pixel);
+    const unit = bossFight() ? bossUnit() : pixel;
+    ctx.scale(unit, unit);
     ctx.translate(-7, -13);
     const wing = Math.round(Math.sin(t * 28));
     const legColor = outline ? colors.w : colors.k;
@@ -403,7 +457,7 @@
       const leg = 7 + side * 4;
       rect(leg + side * wing, 10, 1, 3, legColor);
       rect(leg + side * (1 + wing), 12, 1, 1, legColor);
-      if (bug.lift) {
+      if (bug.lift || airborne) {
         const flap = side === 1 ? 12 : -3;
         rect(flap, 2 + wing, 6, 3, colors.k);
         rect(flap + 1, 1 + wing, 5, 3, colors.w);
@@ -412,6 +466,10 @@
       }
     }
     sprite(beetle);
+    if (bossFight()) {
+      ctx.translate(3, -4);
+      sprite(crown);
+    }
     ctx.restore();
   }
 
@@ -463,6 +521,7 @@
   }
 
   function drawSpikes(h, y) {
+    if (h === wave && !h.height) return;
     const x = Math.round(trackX(h.x));
     const width = Math.round(spikeWidth());
     const rise = Math.round(spikeHeight(h));
@@ -540,6 +599,15 @@
     ctx.restore();
   }
 
+  function bossHint(x, y) {
+    if (bug.escaping) return;
+    const approaching = wave.firedAt === null || (wave.x - player.x) * (targetX - launchX) > 0;
+    let hint = 'Land on me!';
+    if (motion === 'dodge' && dodgeAt === null) hint = 'I dodge once!';
+    else if (approaching) hint = 'Jump the wave!';
+    label(hint, x, y - bossUnit() * 18 - 8, true);
+  }
+
   function draw() {
     const floor = floors[level];
     const next = floors[level + 1];
@@ -566,7 +634,7 @@
     if (drop < 0.55) drawTrack(y, t, drop / 0.55);
 
     if (caught === null) {
-      if (!hazards.length) drawTrail(y, t);
+      if (!hazards.length || (bossFight() && wave.firedAt === null && hazards.length === 1)) drawTrail(y, t);
       for (const h of hazards) drawSpikes(h, y);
       drawSparkles(bx, by, t);
       drawBug(bx, by, t);
@@ -578,8 +646,11 @@
       } else if (level === 1 && round === 0 && !air && player.x > 0.6) {
         label('Jump over', trackX(hazards[0].x), y - spikeHeight(hazards[0]) - 12, true);
       } else if (misses >= 2 && !air && hazards.some(h =>
-        (h.x - player.x) * player.face > 0 && (h.x - player.x) * player.face < runSpeed * 0.56)) {
+        h.height && (h.x - player.x) * player.face > 0 &&
+        (h.x - player.x) * player.face < (h === wave ? runSpeed + waveSpeed : runSpeed) * 0.56)) {
         label('Jump!', x, y - pixel * 21, true);
+      } else if (bossFight()) {
+        bossHint(bx, by);
       } else if (motion === 'dodge' && dodgeAt === null) {
         label('I dodge once!', bx, by - pixel * 15, true);
       } else if (dodgeAt !== null && age - dodgeAt < 2) {
@@ -589,12 +660,16 @@
       } else if (bug.flying && !air) {
         label('Jump!', bx, by - pixel * 15, true);
       }
-    } else if (caught < dropDelay) {
+    } else if (bossFight() && !finished() && !reduced.matches) {
+      const leap = caught / retreatDuration;
+      drawBug(trackX(mix(targetX, launchX, smooth(leap))), y - 4 * leap * (1 - leap) * jumpHeight, t, true);
+    }
+    if (caught !== null && caught < dropDelay) {
       const rise = reduced.matches ? 0 : caught / dropDelay;
       py -= Math.sin(rise * Math.PI) * pixel * 4;
-      label('+1 FIXED', x, y - air - pixel * (22 + rise * 7), true);
+      label(bossFight() ? 'HIT!' : '+1 FIXED', x, y - air - pixel * (22 + rise * 7), true);
     }
-    drawBot(x, py, air || drop, t);
+    drawBot(x, py, (air && pickup < 1) || drop, t);
     for (const p of particles) {
       ctx.globalAlpha = Math.min(1, p.life * 5);
       rect(p.x, p.y, p.size, p.size, p.color);
@@ -647,10 +722,11 @@
     release();
     overlay.hidden = false;
     pad.inert = hud.inert = true;
-    document.getElementById('gm-message').innerHTML = won ? 'All bugs <em>fixed!</em>' : 'Game <em>paused</em>';
+    document.getElementById('gm-message').innerHTML = won ? 'Boss <em>defeated!</em>' : 'Game <em>paused</em>';
+    const status = bossFight() ? 'Boss · ' + health.textContent : score.textContent + '/' + roundCount() + ' bugs';
     document.getElementById('gm-result').textContent = won
       ? 'All ' + levels.length + ' stages cleared'
-      : 'Stage ' + (level + 1) + ' · ' + score.textContent + '/' + roundCount() + ' bugs';
+      : 'Stage ' + (level + 1) + ' · ' + status;
     resume.textContent = won ? 'Play again' : 'Resume';
     resume.focus();
   }
