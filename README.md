@@ -24,8 +24,8 @@ The current implementation also includes:
 
 ### Bug Hunt
 
-Select **Play game** to explore ten stages at your own pace.
-Catch 51 bugs across the first nine stages, then face the crowned boss.
+Select **Play game** to explore five stages at your own pace.
+Catch 18 bugs across the first four stages, then face the crowned boss.
 Move with **← / →** or **A / D** and jump with
 **Space**, **↑** or **W**. On touchscreens, hold a direction and tap the
 up arrow to jump. You can also tap the track to move.
@@ -36,7 +36,7 @@ will hop to the other end when you get close. Chase it back to catch it.
 Miss a jump and you'll restart that crossing. After three misses, the
 spikes shrink until you catch that bug.
 
-In **stage 10**, jump over the waves of spikes and land on the boss
+In **stage 5**, jump over the waves of spikes and land on the boss
 three times. Each hit removes one heart. Watch for a retracting obstacle
 on the second crossing and a dodge on the last one. Misses never restore
 the boss's hearts.

@@ -13,11 +13,8 @@
     pulse: [{ at: 0.55, pulse: true }],
     pair: [{ at: 0.29 }, { at: 0.68 }],
     chase: [{ at: 0.29 }, { at: 0.66, slide: 0.06 }],
-    switch: [{ at: 0.31, pulse: true }, { at: 0.68 }],
     weave: [{ at: 0.3, slide: 0.06 }, { at: 0.68, pulse: true }],
     seesaw: [{ at: 0.3, pulse: true }, { at: 0.68, pulse: true, phase: Math.PI }],
-    ripple: [{ at: 0.31, pulse: true, slide: 0.05 }, { at: 0.68, pulse: true, phase: Math.PI }],
-    finale: [{ at: 0.3, slide: 0.05 }, { at: 0.67, slide: 0.05 }],
     opening: [{ at: 0.26, pulse: true }],
   };
   const levels = [
@@ -30,26 +27,8 @@
     ['.skills-grid', [
       ['hop', 'pulse'], ['fly', 'early'], ['stomp', 'middle'], ['dodge', 'early'], ['hop', 'slide'],
     ]],
-    ['.projects-grid', [
-      ['walk', 'pair'], ['hop', 'late'], ['fly', 'slide'], ['stomp', 'pulse'], ['hop', 'seesaw'], ['fly', 'pair'],
-    ]],
-    ['.project-card:nth-child(3)', [
-      ['dive', 'early'], ['hop', 'switch'], ['fly', 'pulse'], ['dodge', 'slide'], ['stomp', 'pair'], ['hop', 'chase'],
-    ]],
     ['.project-card:nth-child(5)', [
       ['fly', 'seesaw'], ['dive', 'pair'], ['hop', 'weave'], ['stomp', 'slide'], ['dodge', 'seesaw'], ['fly', 'chase'],
-    ]],
-    ['.timeline', [
-      ['hop', 'chase'], ['stomp', 'switch'], ['dive', 'switch'], ['fly', 'weave'],
-      ['walk', 'finale'], ['dive', 'ripple'], ['fly', 'pair'],
-    ]],
-    ['.services-grid', [
-      ['dive', 'weave'], ['fly', 'chase'], ['hop', 'finale'], ['dive', 'slide'],
-      ['stomp', 'chase'], ['fly', 'ripple'], ['dodge', 'weave'],
-    ]],
-    ['.testimonial-quote', [
-      ['fly', 'finale'], ['hop', 'switch'], ['dive', 'chase'], ['stomp', 'weave'],
-      ['fly', 'weave'], ['dodge', 'ripple'], ['dive', 'finale'],
     ]],
     ['.contact-info', [
       ['stomp', 'clear'], ['stomp', 'opening'], ['dodge', 'clear'],
@@ -65,6 +44,7 @@
   const hud = document.getElementById('gm-hud');
   const score = document.getElementById('gm-score');
   const stage = document.getElementById('gm-stage');
+  document.getElementById('gm-total').textContent = levels.length;
   const goal = document.getElementById('gm-goal');
   const overlay = document.getElementById('gm-overlay');
   const resume = document.getElementById('gm-continue');
