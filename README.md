@@ -24,19 +24,19 @@ The current implementation also includes:
 
 ### Bug Hunt
 
-Select **Play game** for a roughly five-minute run through ten stages.
+Select **Play game** to explore ten stages at your own pace.
 Catch all 58 bugs by moving with **← / →** or **A / D** and jumping with
 **Space**, **↑** or **W**. On touchscreens, hold a direction and tap the
 up arrow to jump. You can also tap the track to move.
 
-Jump over coral spikes and land on bugs marked **Land on me!**. A missed
-jump returns you to the last catch. After three misses, the spikes shrink
-until you catch that bug.
+Jump over coral spikes or wait for retracting pairs to sink in turn.
+Land on bugs marked **Land on me!**. A bug that says **I dodge once!**
+will hop to the other end when you get close. Chase it back to catch it.
+Miss a jump and you'll restart that crossing. After three misses, the
+spikes shrink until you catch that bug.
 
 Press **P** to pause. **Exit to portfolio** or **Esc** ends the run and
-returns you to your starting scroll position. The timer runs from the
-first move to the final catch, excluding pauses. Best times stay in the
-current browser.
+returns you to your starting scroll position.
 
 ---
 

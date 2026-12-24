@@ -15,6 +15,8 @@
     chase: [{ at: 0.29 }, { at: 0.66, slide: 0.06 }],
     switch: [{ at: 0.31, pulse: true }, { at: 0.68 }],
     weave: [{ at: 0.3, slide: 0.06 }, { at: 0.68, pulse: true }],
+    seesaw: [{ at: 0.3, pulse: true }, { at: 0.68, pulse: true, phase: Math.PI }],
+    ripple: [{ at: 0.31, pulse: true, slide: 0.05 }, { at: 0.68, pulse: true, phase: Math.PI }],
     finale: [{ at: 0.3, slide: 0.05 }, { at: 0.67, slide: 0.05 }],
   };
   const levels = [
@@ -25,35 +27,34 @@
       ['walk', 'middle'], ['hop', 'early'], ['walk', 'late'], ['fly', 'middle'],
     ]],
     ['.skills-grid', [
-      ['hop', 'pulse'], ['fly', 'early'], ['stomp', 'middle'], ['walk', 'slide'], ['hop', 'slide'],
+      ['hop', 'pulse'], ['fly', 'early'], ['stomp', 'middle'], ['dodge', 'early'], ['hop', 'slide'],
     ]],
     ['.projects-grid', [
-      ['walk', 'pair'], ['hop', 'late'], ['fly', 'slide'], ['stomp', 'pulse'], ['hop', 'pair'], ['fly', 'pair'],
+      ['walk', 'pair'], ['hop', 'late'], ['fly', 'slide'], ['stomp', 'pulse'], ['hop', 'seesaw'], ['fly', 'pair'],
     ]],
     ['.project-card:nth-child(3)', [
-      ['dive', 'early'], ['hop', 'switch'], ['fly', 'pulse'], ['dive', 'slide'], ['stomp', 'pair'], ['hop', 'chase'],
+      ['dive', 'early'], ['hop', 'switch'], ['fly', 'pulse'], ['dodge', 'slide'], ['stomp', 'pair'], ['hop', 'chase'],
     ]],
     ['.project-card:nth-child(5)', [
-      ['fly', 'switch'], ['dive', 'pair'], ['hop', 'weave'], ['stomp', 'slide'], ['walk', 'chase'], ['fly', 'chase'],
+      ['fly', 'seesaw'], ['dive', 'pair'], ['hop', 'weave'], ['stomp', 'slide'], ['dodge', 'seesaw'], ['fly', 'chase'],
     ]],
     ['.timeline', [
       ['hop', 'chase'], ['stomp', 'switch'], ['dive', 'switch'], ['fly', 'weave'],
-      ['walk', 'finale'], ['dive', 'late'], ['fly', 'pair'],
+      ['walk', 'finale'], ['dive', 'ripple'], ['fly', 'pair'],
     ]],
     ['.services-grid', [
       ['dive', 'weave'], ['fly', 'chase'], ['hop', 'finale'], ['dive', 'slide'],
-      ['stomp', 'chase'], ['fly', 'switch'], ['dive', 'finale'],
+      ['stomp', 'chase'], ['fly', 'ripple'], ['dodge', 'weave'],
     ]],
     ['.testimonial-quote', [
       ['fly', 'finale'], ['hop', 'switch'], ['dive', 'chase'], ['stomp', 'weave'],
-      ['fly', 'weave'], ['hop', 'pair'], ['dive', 'finale'],
+      ['fly', 'weave'], ['dodge', 'ripple'], ['dive', 'finale'],
     ]],
     ['.contact-info', [
       ['dive', 'chase'], ['fly', 'switch'], ['hop', 'finale'], ['dive', 'pair'],
       ['fly', 'weave'], ['stomp', 'finale'], ['fly', 'finale'],
     ]],
   ];
-  const bestKey = 'portfolio-bug-hunt-course-best';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   const game = document.getElementById('gm-game');
@@ -65,7 +66,6 @@
   const score = document.getElementById('gm-score');
   const stage = document.getElementById('gm-stage');
   const goal = document.getElementById('gm-goal');
-  const clock = document.getElementById('gm-clock');
   const overlay = document.getElementById('gm-overlay');
   const resume = document.getElementById('gm-continue');
   const progress = game.querySelector('.gm-progress');
@@ -75,13 +75,11 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const mix = (from, to, amount) => from + (to - from) * amount;
   const smooth = t => t * t * (3 - 2 * t);
-  const format = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)]
-    .map(n => String(n).padStart(2, '0')).join(':');
 
   let width, height, pixel, left, span, jumpHeight, floors, colors, outline;
-  let player, bug, level, age, elapsed, started, caught, particles;
+  let player, bug, level, age, started, caught, particles;
   let previous, raf, returnY, destination, launchX, targetX;
-  let round, motion, hazards, rewind, misses;
+  let round, motion, hazards, rewind, misses, dodgeAt;
   const held = new Map();
 
   // Measure only when layout changes. Horizontal positions are fractions of
@@ -135,16 +133,16 @@
 
   function reset() {
     release();
-    level = round = elapsed = 0;
+    level = round = 0;
     started = false;
     player = { x: 0.18, speed: 0, face: 1, jump: 0, stride: 0, land: 0 };
     particles = [];
-    clock.textContent = format(0);
     land();
   }
 
   function land() {
     age = rewind = misses = 0;
+    dodgeAt = null;
     caught = null;
     player.jump = player.speed = 0;
     player.land = 0.16;
@@ -167,10 +165,17 @@
     if (motion === 'fly') lift = 0.78 + (reduced.matches ? 0 : Math.sin(phase * 1.4) * 0.12);
     if (motion === 'dive') lift = 0.52 + Math.sin(phase) * 0.45;
     bug = { x: targetX + travel, lift, flying: motion === 'fly' };
+    if (motion === 'dodge') {
+      const progress = dodgeAt === null || reduced.matches ? 1 : Math.min(1, (age - dodgeAt) / 0.9);
+      bug.x = mix(launchX, targetX, smooth(progress));
+      bug.lift = 4 * progress * (1 - progress);
+      bug.escaping = progress < 1;
+    }
     for (const h of hazards) {
       const offset = h.slide && !reduced.matches ? h.slide * Math.sin(phase * 0.72 + h.at * 4) : 0;
-      h.x = mix(launchX, targetX, h.at + offset);
-      h.height = h.pulse ? clamp(0.85 + 2 * Math.sin(age * 2.2 + round), 0, 1) : 1;
+      // Keep the spikes in place when a dodging bug reverses the route.
+      h.x = mix(launchX, targetX, dodgeAt === null ? h.at + offset : 1 - h.at - offset);
+      h.height = h.pulse ? clamp(0.85 + 2 * Math.sin(age * 2.2 + round + (h.phase || 0)), 0, 1) : 1;
     }
   }
 
@@ -283,6 +288,15 @@
       burst(trackX(player.x), floors[level].y, 16);
       return;
     }
+    if (motion === 'dodge' && dodgeAt === null && Math.abs(player.x - targetX) <= 0.12) {
+      // The far end becomes the checkpoint, even if the return trip takes retries.
+      dodgeAt = age;
+      [launchX, targetX] = [targetX, launchX];
+      destination = null;
+      placeTargets();
+      return;
+    }
+    if (bug.escaping) return;
     const canCatch = motion === 'stomp'
       ? player.jump > 0.5 && air <= pixel * 13
       : Math.abs(bug.lift * jumpHeight - air - pixel * 3) < pixel * 14;
@@ -566,6 +580,10 @@
       } else if (misses >= 2 && !air && hazards.some(h =>
         (h.x - player.x) * player.face > 0 && (h.x - player.x) * player.face < runSpeed * 0.56)) {
         label('Jump!', x, y - pixel * 21, true);
+      } else if (motion === 'dodge' && dodgeAt === null) {
+        label('I dodge once!', bx, by - pixel * 15, true);
+      } else if (dodgeAt !== null && age - dodgeAt < 2) {
+        label('Back here!', bx, by - pixel * 15, true);
       } else if (motion === 'stomp' && !air) {
         label('Land on me!', bx, by - pixel * 22, true);
       } else if (bug.flying && !air) {
@@ -582,16 +600,11 @@
       rect(p.x, p.y, p.size, p.size, p.color);
     }
     ctx.globalAlpha = 1;
-    const time = format(elapsed);
-    if (clock.textContent !== time) clock.textContent = time;
   }
 
   function frame(now) {
     const dt = Math.max(0, (now - previous) / 1000);
     previous = now;
-    // Measure the whole run from the first move to the last catch. Pausing
-    // stops the frame loop, and play() resets the previous timestamp.
-    if (started && !finished()) elapsed += dt;
     if (dt > 0) step(Math.min(dt, 0.05));
     draw();
     if (overlay.hidden) raf = requestAnimationFrame(frame);
@@ -635,21 +648,9 @@
     overlay.hidden = false;
     pad.inert = hud.inert = true;
     document.getElementById('gm-message').innerHTML = won ? 'All bugs <em>fixed!</em>' : 'Game <em>paused</em>';
-    let result = format(elapsed);
-    if (won) {
-      try {
-        const best = Number(localStorage.getItem(bestKey));
-        if (!best || elapsed < best) {
-          localStorage.setItem(bestKey, elapsed);
-          result += ' · New best!';
-        } else {
-          result += ' · Best ' + format(best);
-        }
-      } catch { /* The game works without storage. */ }
-    } else {
-      result += ' · Stage ' + (level + 1) + ' · ' + score.textContent + '/' + roundCount() + ' bugs';
-    }
-    document.getElementById('gm-result').textContent = result;
+    document.getElementById('gm-result').textContent = won
+      ? 'All ' + levels.length + ' stages cleared'
+      : 'Stage ' + (level + 1) + ' · ' + score.textContent + '/' + roundCount() + ' bugs';
     resume.textContent = won ? 'Play again' : 'Resume';
     resume.focus();
   }
