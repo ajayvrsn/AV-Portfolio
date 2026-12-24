@@ -565,7 +565,11 @@ mobile devices.
         <div class="gm-progress" aria-hidden="true"></div>
         <span role="status" aria-atomic="true">
           Stage <b id="gm-stage">1</b>/10
-          <span class="gm-label"><b id="gm-score">0</b>/<span id="gm-goal">3</span> bugs</span>
+          <span class="gm-label" id="gm-bugs"><b id="gm-score">0</b>/<span id="gm-goal">3</span> bugs</span>
+          <span class="gm-label" id="gm-boss" hidden>Boss
+            <span class="gm-sr" id="gm-health"></span>
+            <span class="gm-hearts" aria-hidden="true"></span>
+          </span>
         </span>
       </div>
       <div class="gm-actions">
@@ -580,7 +584,8 @@ mobile devices.
     </header>
     <p class="gm-sr" id="gm-instructions">
       Catch the bugs on each of ten stages. Jump over coral spikes. Some bugs dodge back across
-      the track once. Follow them back to catch them. Each catch saves your progress
+      the track once. Follow them back to catch them. In stage ten, jump over each wave and
+      land on the crowned boss three times. Each catch or hit saves your progress
       for the current run. Use the left and right arrow keys or A and D
       to move. Jump with Space, W or the up arrow. Press P to pause and Escape to exit.
     </p>
