@@ -31,7 +31,7 @@
 
 /* Keep landmarks stationary and let the game control the page scroll. */
 html.gm-active { overflow: hidden; scroll-behavior: auto; }
-.gm-active :is(#nav, #scrollProgress, .scroll-hint, #gm-toggle, #cursor, #cursor-ring) {
+.gm-active :is(#nav, #scrollProgress, .scroll-hint, #gm-toggle) {
   visibility: hidden;
 }
 .gm-active :is(.hero-left, .hero-img-wrap) {

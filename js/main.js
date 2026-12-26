@@ -1,96 +1,41 @@
 /* ============================================================
    PORTFOLIO — main.js
-   All interactivity: cursor, nav, typewriter,
-   parallax, form validation, mobile menu
+   Navigation, typewriter, parallax and contact form
 ============================================================ */
 
 'use strict';
 
 /* ============================================================
-   1. CUSTOM CURSOR
-   - Dot follows mouse instantly
-   - Ring follows with lerp (smooth lag)
-   - Scales up when hovering interactive elements
-============================================================ */
-(function initCursor() {
-  const dot  = document.getElementById('cursor');
-  const ring = document.getElementById('cursor-ring');
-
-  // Current mouse position
-  let mx = window.innerWidth  / 2;
-  let my = window.innerHeight / 2;
-
-  // Ring position (lerped)
-  let rx = mx;
-  let ry = my;
-
-  // Update dot position immediately on mousemove
-  document.addEventListener('mousemove', (e) => {
-    mx = e.clientX;
-    my = e.clientY;
-    dot.style.left = mx + 'px';
-    dot.style.top  = my + 'px';
-  });
-
-  // Lerp function: moves 'a' toward 'b' by factor 't'
-  function lerp(a, b, t) { return a + (b - a) * t; }
-
-  // Animate ring with smooth follow
-  function animateRing() {
-    rx = lerp(rx, mx, 0.1);
-    ry = lerp(ry, my, 0.1);
-    ring.style.left = rx + 'px';
-    ring.style.top  = ry + 'px';
-    requestAnimationFrame(animateRing);
-  }
-  animateRing();
-
-  // Hover effect: enlarge cursor on interactive elements
-  const hoverTargets = 'a, button, .project-card, .service-item, .skill-item, input, textarea';
-
-  document.querySelectorAll(hoverTargets).forEach((el) => {
-    el.addEventListener('mouseenter', () => {
-      dot.classList.add('hovered');
-      ring.classList.add('hovered');
-    });
-    el.addEventListener('mouseleave', () => {
-      dot.classList.remove('hovered');
-      ring.classList.remove('hovered');
-    });
-  });
-
-  // Hide cursor when mouse leaves window
-  document.addEventListener('mouseleave', () => {
-    dot.style.opacity  = '0';
-    ring.style.opacity = '0';
-  });
-  document.addEventListener('mouseenter', () => {
-    dot.style.opacity  = '1';
-    ring.style.opacity = '1';
-  });
-})();
-
-
-/* ============================================================
-   2. NAVIGATION — Scrolled state + Active link highlight
+   NAVIGATION — Scrolled state, reading progress and active links
 ============================================================ */
 (function initNav() {
   const nav = document.getElementById('nav');
   const progress = document.getElementById('scrollProgress');
+  const nativeProgress = CSS.supports('animation-timeline: scroll(root block)');
+  let maxScroll = 0;
 
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 60) {
-      nav.classList.add('scrolled');
-    } else {
-      nav.classList.remove('scrolled');
+  function updateNav() {
+    const y = window.scrollY;
+    nav.classList.toggle('scrolled', y > 60);
+    if (!nativeProgress) {
+      const ratio = maxScroll > 0 ? Math.max(0, Math.min(1, y / maxScroll)) : 0;
+      progress.style.transform = `scaleX(${ratio})`;
     }
+  }
 
-    if (progress) {
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const percentage = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
-      progress.style.width = `${Math.min(100, percentage)}%`;
+  // Only measure the page when its dimensions change in the JS fallback.
+  if (!nativeProgress) {
+    function measure() {
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      updateNav();
     }
-  }, { passive: true });
+    new ResizeObserver(measure).observe(document.body);
+    window.addEventListener('resize', measure);
+    measure();
+  }
+
+  updateNav();
+  window.addEventListener('scroll', updateNav, { passive: true });
 
   // Highlight active nav link based on scroll position
   const sections = document.querySelectorAll('section[id]');
@@ -124,6 +69,7 @@
   function toggleMenu(open) {
     btn.classList.toggle('open', open);
     menu.classList.toggle('open', open);
+    menu.inert = !open;
     btn.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-hidden', String(!open));
     document.body.style.overflow = open ? 'hidden' : '';
@@ -152,20 +98,21 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches || !window.Highlight || !CSS.highlights || !window.IntersectionObserver) return;
 
-  // Hide only the unread part. Original links, line breaks, emphasis and
-  // accessible text stay intact, and typing never changes the page height.
+  // Only the block being typed needs a live range. Leave queued text in
+  // place so the page height and the scroll position stay stable.
   const untyped = new Highlight();
-  const pending = new Map();
+  const pending = new Set();
   const queue = new Map();
   let frame = null;
   CSS.highlights.set('untyped', untyped);
 
   function finish(el) {
     observer.unobserve(el);
-    untyped.delete(pending.get(el));
+    const range = queue.get(el)?.range;
+    if (range) untyped.delete(range);
     pending.delete(el);
     queue.delete(el);
-    el.classList.remove('typing');
+    el.classList.remove('typing', 'writing');
     el.style.removeProperty('--caret');
   }
 
@@ -175,14 +122,20 @@
     if (!job) return;
 
     const {el, letters, duration} = job;
-    job.start ??= now;
+    if (job.start === undefined) {
+      job.start = now;
+      job.range = document.createRange();
+      job.range.selectNodeContents(el);
+      untyped.add(job.range);
+      el.classList.add('writing');
+    }
     const index = Math.floor((now - job.start) / duration * letters.length);
     if (index >= letters.length) {
       finish(el);
     } else if (index !== job.index) {
       job.index = index;
       const [node, offset] = letters[index];
-      const range = pending.get(el);
+      const range = job.range;
       range.setStart(node, offset);
 
       // Follow the next glyph, including across wrapped lines and <em> runs.
@@ -236,10 +189,7 @@
     .hero-eyebrow, .skill-item, .stat-label, .project-num, .project-tags,
     .timeline-date, .contact-detail, .form-label, .footer-left
   `).forEach(el => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    untyped.add(range);
-    pending.set(el, range);
+    pending.add(el);
     el.classList.add('typing');
     observer.observe(el);
   });
@@ -251,7 +201,7 @@
 
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
-    for (const el of pending.keys()) finish(el);
+    for (const el of pending) finish(el);
     cancelAnimationFrame(frame);
     CSS.highlights.delete('untyped');
   });
@@ -516,21 +466,14 @@
   const STORAGE_KEY = 'portfolio-theme';
   const html = document.documentElement;
 
-  const toggleBtns = [
-    document.getElementById('themeToggle'),
-    document.getElementById('themeToggleMobile'),
-  ].filter(Boolean);
+  const toggle = document.getElementById('themeToggle');
 
   function applyTheme(theme) {
     html.setAttribute('data-theme', theme);
     localStorage.setItem(STORAGE_KEY, theme);
 
-    const icon = theme === 'dark' ? '☽' : '☀';
-    toggleBtns.forEach((btn) => {
-      const iconEl = btn.querySelector('.theme-icon');
-      if (iconEl) iconEl.textContent = icon;
-      btn.setAttribute('aria-pressed', String(theme === 'dark'));
-    });
+    toggle.querySelector('.theme-icon').textContent = theme === 'dark' ? '☽' : '☀';
+    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
   }
 
   function toggleTheme() {
@@ -542,5 +485,5 @@
   const saved = localStorage.getItem(STORAGE_KEY) || 'light';
   applyTheme(saved);
 
-  toggleBtns.forEach((btn) => btn.addEventListener('click', toggleTheme));
+  toggle.addEventListener('click', toggleTheme);
 })();
