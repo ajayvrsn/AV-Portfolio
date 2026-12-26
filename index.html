@@ -11,7 +11,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/game.css">
@@ -87,10 +87,48 @@
 
     <div class="hero-right">
       <div class="hero-img-wrap">
-        <div class="hero-img-placeholder">
-            <img src="assets/image/my-avatar.png" alt="Ajay Varsan" />
-          
-        </div>
+        <svg class="projection-rays" viewBox="0 0 1600 1900" fill="none" aria-hidden="true">
+          <path d="M238 1070L624 1644M1318 1007L975 1647M1082 1167L916 1647M596 1110L724 1647"
+                stroke="#fff9f5" stroke-width="4" stroke-dasharray="90 112 56 32 5 24" opacity=".75" />
+        </svg>
+        <svg class="hologram" viewBox="0 0 1330 1662" role="img" aria-label="Pixel art hologram of Ajay Varsan">
+          <defs>
+            <!-- Key out the background and split the highlights into coral and blue pixels. -->
+            <filter id="pixel-projection" color-interpolation-filters="sRGB">
+              <feColorMatrix in="SourceGraphic" result="pixels" values="
+                1    .25 0 0 0
+                .34  .73 0 0 0
+                .24  .80 0 0 0
+                1.02 .36 0 0 -.06" />
+              <feOffset in="pixels" dx="-8" dy="4" result="offset" />
+              <feFlood flood-color="#8fb8c8" />
+              <feComposite in2="offset" operator="in" />
+              <feMerge>
+                <feMergeNode />
+                <feMergeNode in="pixels" />
+              </feMerge>
+            </filter>
+            <linearGradient id="avatar-shadow" x2="0" y2="1">
+              <stop stop-color="#10161e" />
+              <stop offset=".63" stop-color="#191e25" />
+              <stop offset="1" stop-color="var(--gold)" />
+            </linearGradient>
+            <path id="avatar-bust" d="M0 1212L51 1160 155 1117 258 1056 390 997 446 920
+              421 840Q407 798 390 790C351 788 335 766 310 724Q273 677 283 629L254 570
+              217 477 226 424 210 371 247 274 337 206 443 162 526 127 614 104 690 129
+              794 201 907 294 929 359 910 451 859 538 856 593 871 621 858 716 828 755
+              805 815 802 848 869 923 1018 987 1120 1036 1330 1094V1662H0Z" />
+            <!-- Keep the scattered pixels clear of the ears and jaw. -->
+            <clipPath id="avatar-pixels">
+              <use href="#avatar-bust" />
+              <path clip-rule="evenodd" d="M0 0H1330V1662H0Z
+                M160 570H480V900H315Q165 775 160 570Z M760 569H968L907 828H760Z" />
+            </clipPath>
+          </defs>
+          <use href="#avatar-bust" fill="url(#avatar-shadow)" />
+          <image href="assets/image/my-avatar.png" width="1330" height="1662"
+                 filter="url(#pixel-projection)" clip-path="url(#avatar-pixels)" />
+        </svg>
       </div>
     </div>
     

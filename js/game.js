@@ -59,7 +59,7 @@
   const mix = (from, to, amount) => from + (to - from) * amount;
   const smooth = t => t * t * (3 - 2 * t);
 
-  let width, height, pixel, left, span, jumpHeight, floors, colors, outline;
+  let width, height, pixel, left, span, jumpHeight, floors, colors, outline, labelFont;
   let player, bug, level, age, started, caught, particles;
   let previous, raf, returnY, destination, launchX, targetX;
   let round, motion, hazards, rewind, misses, dodgeAt, wave;
@@ -87,6 +87,7 @@
       return { scroll, y: Math.round(edge - scroll), night };
     });
     const style = getComputedStyle(root);
+    labelFont = 'bold 12px ' + style.getPropertyValue('--ff-mono');
     const color = name => style.getPropertyValue('--' + name).trim();
     const dark = root.dataset.theme === 'dark';
     colors = {
@@ -560,7 +561,7 @@
 
   function label(text, x, y, accent = false) {
     ctx.save();
-    ctx.font = 'bold 12px "DM Mono", monospace';
+    ctx.font = labelFont;
     ctx.textAlign = 'center';
     const half = Math.ceil(ctx.measureText(text).width / 2) + 12;
     x = clamp(Math.round(x), half + 4, width - half - 4);

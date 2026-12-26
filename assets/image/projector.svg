@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1900" fill="none">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#ff927b" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#ff765f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#172634" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#172634" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#10151b"/>
+      <stop offset=".07" stop-color="#506471"/>
+      <stop offset=".15" stop-color="#26343f"/>
+      <stop offset=".5" stop-color="#0b0d11"/>
+      <stop offset=".82" stop-color="#202d37"/>
+      <stop offset=".94" stop-color="#596c75"/>
+      <stop offset="1" stop-color="#11171c"/>
+    </linearGradient>
+    <radialGradient id="lens">
+      <stop stop-color="white"/>
+      <stop offset=".46" stop-color="#ffe5d8"/>
+      <stop offset=".62" stop-color="#ff9277"/>
+      <stop offset=".83" stop-color="#dd554b"/>
+      <stop offset="1" stop-color="#401e27"/>
+    </radialGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#ff765f" stop-opacity="0"/>
+      <stop offset=".66" stop-color="#ff765f" stop-opacity=".35"/>
+      <stop offset=".92" stop-color="#ffab8c" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff3e8"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="800" cy="1030" rx="778" ry="870" fill="url(#aura)"/>
+  <ellipse cx="800" cy="1730" rx="630" ry="130" fill="url(#shadow)"/>
+  <ellipse cx="800" cy="1695" rx="529" ry="115" stroke="#c25d50" stroke-width="3"
+           stroke-dasharray="314 48 112 16 18 81" opacity=".55"/>
+
+  <!-- The optical deck and its recessed light strips. -->
+  <g transform="translate(800 1653)">
+    <path d="M-371 0H371V46A371 75 0 0 1-371 46Z" fill="url(#rim)" stroke="#10151c" stroke-width="4"/>
+    <path d="M-370 32A370 75 0 0 0 370 32" stroke="#090c10" stroke-width="16"/>
+    <path d="M-370 32A370 75 0 0 0 370 32" stroke="#ff8872" stroke-width="6" stroke-dasharray="94 20 114 330 105 20 94"/>
+    <path d="M-58 106H58" stroke="#ff765f" stroke-width="10" stroke-dasharray="28 16"/>
+    <ellipse rx="372" ry="80" fill="#172634" stroke="#6a7882" stroke-width="4"/>
+    <ellipse rx="347" ry="71" stroke="#8fb8c8" stroke-width="5" stroke-dasharray="210 22 30 20 200 76"/>
+    <ellipse rx="312" ry="61" stroke="#0a0f16" stroke-width="14"/>
+    <ellipse rx="311" ry="61" stroke="#ff9b7e" stroke-width="8" stroke-dasharray="5 13 5 13 5 172"/>
+    <ellipse rx="274" ry="51" fill="url(#lens)" stroke="#ffb197" stroke-width="4"/>
+    <ellipse rx="216" ry="38" stroke="#fff0dc" stroke-width="6"/>
+  </g>
+
+  <!-- Light fans out from the lens and fades behind the shoulders. -->
+  <path d="M593 1653L105 838H1495L1007 1653Q800 1703 593 1653Z" fill="url(#light)" opacity=".69"/>
+  <path d="M631 1655L305 943H1295L969 1655Q800 1687 631 1655Z" fill="url(#light)"/>
+  <path d="M705 1656L541 875H1059L895 1656Z" fill="url(#light)" opacity=".75"/>
+  <path d="M99 876L600 1654M308 943L637 1654M530 870L697 1654M1501 876L1000 1654M1292 943L963 1654M1070 870L903 1654"
+        stroke="url(#light)" stroke-width="6"/>
+  <ellipse cx="800" cy="1649" rx="644" ry="76" fill="url(#aura)"/>
+  <ellipse cx="800" cy="1652" rx="177" ry="23" fill="#fff9f4"/>
+
+  <!-- Loose pixels suspended in the beam. -->
+  <g stroke-width="10">
+    <path stroke="#eb5b49" d="M182 1004h12m72 173h18m-86-44h8m209 238h10m-48 62h17m105 51h9m65 53h12m-94-133h20m127-33h9m37 187h12m117-148h10m80 68h16m198-98h12m144-106h9m26-84h23m-62 186h13m-107 67h11m-279 109h14"/>
+    <path stroke="#8fb8c8" d="M287 900h17m-72 176h9m94 205h17m77 37h9m92 173h20m34-103h7m113 151h13m225-48h10m183-156h22m-48 91h13m104-186h8m90-225h17m-61-72h16"/>
+    <path stroke="white" d="M344 1150h18m61 243h9m65 63h17m39 74h10m47-93h16m119 133h8m104-55h12m150-160h16m-6 81h19m127-208h16m64-48h11m43-150h14"/>
+  </g>
+</svg>

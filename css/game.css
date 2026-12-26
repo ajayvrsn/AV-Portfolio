@@ -98,7 +98,8 @@ html.gm-active { overflow: hidden; scroll-behavior: auto; }
 #gm-title { font-size: 1.6rem; letter-spacing: -0.06em; }
 #gm-title svg { width: 30px; margin-right: 0.75rem; }
 #gm-title em, .gm-card em {
-  font: italic 500 1.04em 'Playfair Display', Georgia, serif;
+  font: 600 1.04em var(--ff-pixel);
+  letter-spacing: 0;
   color: var(--gold);
   margin-left: 0.17em;
 }
