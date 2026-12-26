@@ -34,7 +34,7 @@ html.gm-active { overflow: hidden; scroll-behavior: auto; }
 .gm-active :is(#nav, #scrollProgress, .scroll-hint, #gm-toggle, #cursor, #cursor-ring) {
   visibility: hidden;
 }
-.gm-active :is(.hero-left, .hero-img-wrap, .reveal) {
+.gm-active :is(.hero-left, .hero-img-wrap) {
   transition: none;
   transform: none !important;
 }
@@ -96,6 +96,7 @@ html.gm-active { overflow: hidden; scroll-behavior: auto; }
 }
 
 #gm-title { font-size: 1.6rem; letter-spacing: -0.06em; }
+#gm-title::after { transform: translateY(0.31em); }
 #gm-title svg { width: 30px; margin-right: 0.75rem; }
 #gm-title em, .gm-card em {
   font: 600 1.04em var(--ff-pixel);

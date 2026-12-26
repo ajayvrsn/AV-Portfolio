@@ -1,6 +1,6 @@
 /* ============================================================
    PORTFOLIO — main.js
-   All interactivity: cursor, nav, scroll reveal,
+   All interactivity: cursor, nav, typewriter,
    parallax, form validation, mobile menu
 ============================================================ */
 
@@ -146,29 +146,115 @@
 
 
 /* ============================================================
-   4. SCROLL REVEAL
-   Uses IntersectionObserver — far better than scroll events.
-   Elements get .reveal class in HTML, JS adds .visible.
+   4. TYPEWRITER — Reveal each block once, in reading order.
 ============================================================ */
-(function initScrollReveal() {
-  const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-scale');
+(function initTypewriter() {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches || !window.Highlight || !CSS.highlights || !window.IntersectionObserver) return;
 
-  if (!revealEls.length) return;
+  // Hide only the unread part. Original links, line breaks, emphasis and
+  // accessible text stay intact, and typing never changes the page height.
+  const untyped = new Highlight();
+  const pending = new Map();
+  const queue = new Map();
+  let frame = null;
+  CSS.highlights.set('untyped', untyped);
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        // Once revealed, stop observing (one-shot animation)
-        observer.unobserve(entry.target);
+  function finish(el) {
+    observer.unobserve(el);
+    untyped.delete(pending.get(el));
+    pending.delete(el);
+    queue.delete(el);
+    el.classList.remove('typing');
+    el.style.removeProperty('--caret');
+  }
+
+  function tick(now) {
+    frame = null;
+    const job = queue.values().next().value;
+    if (!job) return;
+
+    const {el, letters, duration} = job;
+    job.start ??= now;
+    const index = Math.floor((now - job.start) / duration * letters.length);
+    if (index >= letters.length) {
+      finish(el);
+    } else if (index !== job.index) {
+      job.index = index;
+      const [node, offset] = letters[index];
+      const range = pending.get(el);
+      range.setStart(node, offset);
+
+      // Follow the next glyph, including across wrapped lines and <em> runs.
+      if (job.heading) {
+        const next = range.getClientRects()[0];
+        const box = el.getBoundingClientRect();
+        if (next) {
+          const x = next.left - box.left;
+          const y = next.top + next.height / 2 - box.top;
+          el.style.setProperty('--caret', `translate(${x}px, ${y}px)`);
+        }
       }
-    });
-  }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+    }
+    if (queue.size) frame = requestAnimationFrame(tick);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const {target: el, isIntersecting} of entries) {
+      if (!pending.has(el)) continue;
+      if (!isIntersecting) {
+        if (queue.has(el)) finish(el);
+        continue;
+      }
+      if (document.documentElement.classList.contains('gm-active')) {
+        finish(el);
+        continue;
+      }
+
+      const letters = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const match of node.data.matchAll(/\S/gu)) letters.push([node, match.index]);
+      }
+      const heading = el.matches('h1, h2, h3');
+      const pace = heading ? Math.min(1050, letters.length * 34)
+                           : Math.min(850, letters.length * 9);
+      if (letters.length) queue.set(el, {el, letters, pace, heading});
+      else finish(el);
+    }
+
+    // Keep the active word steady, but speed up the queue on dense screens.
+    const waiting = [...queue.values()].filter(job => job.start === undefined);
+    const total = waiting.reduce((sum, job) => sum + job.pace, 0);
+    const scale = 2000 / Math.max(2000, total);
+    for (const job of waiting) job.duration = job.pace * scale;
+    if (queue.size && frame === null) frame = requestAnimationFrame(tick);
+  }, {rootMargin: '0px 0px -24px'});
+
+  document.querySelectorAll(`
+    main h1, main h2, main h3, main p:not(.form-success), main blockquote,
+    .hero-eyebrow, .skill-item, .stat-label, .project-num, .project-tags,
+    .timeline-date, .contact-detail, .form-label, .footer-left
+  `).forEach(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    untyped.add(range);
+    pending.set(el, range);
+    el.classList.add('typing');
+    observer.observe(el);
   });
 
-  revealEls.forEach((el) => observer.observe(el));
+  document.addEventListener('focusin', ({target}) => {
+    const el = target.closest('.contact-detail') || target.labels?.[0];
+    if (pending.has(el)) finish(el);
+  });
+
+  reduced.addEventListener('change', () => {
+    if (!reduced.matches) return;
+    for (const el of pending.keys()) finish(el);
+    cancelAnimationFrame(frame);
+    CSS.highlights.delete('untyped');
+  });
 })();
 
 
@@ -385,6 +471,7 @@
    9. COUNTER ANIMATION — Stats numbers count up
 ============================================================ */
 (function initCounters() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const stats = document.querySelectorAll('.stat-num');
 
   if (!stats.length) return;
