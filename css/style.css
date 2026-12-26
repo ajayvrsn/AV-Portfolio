@@ -293,8 +293,19 @@ button { background: none; border: none; font-family: inherit; }
   font-size: 1.5rem;
   font-weight: 500;
   letter-spacing: 0.2em;
+  white-space: nowrap;
   color: var(--ink);
   transition: color 0.3s;
+}
+
+.nav-logo::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.12em;
+  margin-left: 0.1em;
+  vertical-align: -0.1em;
+  background: var(--gold);
 }
 
 .nav-logo:hover { color: var(--gold-2); }
@@ -615,6 +626,10 @@ button { background: none; border: none; font-family: inherit; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .nav-logo::after {
+    animation: blinkCaret 1s step-end infinite;
+  }
+
   .projection-rays path {
     animation: raiseRays 2.4s steps(40) infinite;
   }
@@ -1560,6 +1575,10 @@ body::after {
 /* ============================================================
    KEYFRAMES
 ============================================================ */
+@keyframes blinkCaret {
+  50% { opacity: 0; }
+}
+
 @keyframes fadeUp {
   to { opacity: 1; transform: translateY(0); }
 }
