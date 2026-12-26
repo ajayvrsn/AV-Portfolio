@@ -66,8 +66,6 @@ html.gm-active { overflow: hidden; scroll-behavior: auto; }
 }
 
 #gm-game.gm-night::backdrop { --wash: var(--dark); }
-#gm-game, #gm-game * { cursor: auto !important; }
-#gm-game button, #gm-game button * { cursor: pointer !important; }
 #gm-game button { color: inherit; }
 #gm-game button:active { transform: scale(0.95); }
 #gm-game button svg {

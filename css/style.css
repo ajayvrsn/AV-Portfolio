@@ -81,15 +81,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The browser moves the dot and ring as a single cursor, even while typing. */
+/* Keep the arrow tip fixed as the fill and outline swap on links. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   body {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='17.5' fill='none' stroke='%23ff765f'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%23ff765f'/%3E%3C/svg%3E") 18 18, auto;
+    --arrow-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='23'%3E%3Cpath d='M2 2 20 11 11 12.5 8 20Z' fill='%2320252a' stroke='%23ff765f' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --arrow-coral: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='23'%3E%3Cpath d='M2 2 20 11 11 12.5 8 20Z' fill='%23ff765f' stroke='%2320252a' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+    cursor: var(--arrow-ink) 2 2, default;
   }
 
-  a, button {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Ccircle cx='22' cy='22' r='21' fill='none' stroke='%23ff765f'/%3E%3Ccircle cx='22' cy='22' r='2' fill='%23ff765f'/%3E%3C/svg%3E") 22 22, pointer;
+  a[href], button:enabled {
+    cursor: var(--arrow-coral) 2 2, pointer;
   }
+
+  [data-theme="dark"] body { cursor: var(--arrow-coral) 2 2, default; }
+  [data-theme="dark"] :is(a[href], button:enabled) { cursor: var(--arrow-ink) 2 2, pointer; }
+
+  input, textarea { cursor: text; }
 }
 
 :focus-visible {
