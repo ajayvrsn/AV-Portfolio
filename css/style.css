@@ -1,6 +1,13 @@
 /* ============================================================
    ROOT & RESET
 ============================================================ */
+/* Custom lettering limited to the characters in "Ajay Varsan R". */
+@font-face {
+  font-family: 'AV Cyber';
+  src: url('../assets/fonts/av-cyber.woff2') format('woff2');
+  font-display: swap;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -241,13 +248,21 @@ button { background: none; border: none; font-family: inherit; }
   box-shadow: 0 1px 0 var(--paper-4);
 }
 
-.nav-logo {
-  font-family: var(--ff-mono);
-  font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+.nav-logo,
+.footer-logo {
+  font: 1.5rem/1.25 'AV Cyber', var(--ff-mono);
+  letter-spacing: normal;
   white-space: nowrap;
   color: var(--ink);
+}
+
+.logo-initial {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.nav-logo {
+  font-size: min(1.5rem, 4.5vw - 0.25rem);
   transition: color 0.3s;
 }
 
@@ -1458,13 +1473,6 @@ footer {
   gap: 0.3rem;
 }
 
-.footer-logo {
-  font-family: var(--ff-mono);
-  font-size: 1.5rem;
-  font-weight: 300;
-  color: var(--ink);
-}
-
 .footer-copy {
   font-family: var(--ff-mono);
   font-size: 0.80rem;
@@ -1707,11 +1715,6 @@ body::before {
   box-shadow: 0 1px 0 var(--paper-3), 0 12px 30px rgba(31, 42, 52, 0.06);
 }
 
-.nav-logo {
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
 .nav-links a,
 .hero-title,
 .hero-eyebrow,
@@ -1907,7 +1910,6 @@ footer { background: var(--paper); }
 
 @media (max-width: 520px) {
   #nav { padding-inline: 3vw; }
-  .nav-logo { font-size: 4.35vw; }
   .nav-actions { gap: 1.2vw; }
   .nav-icon { width: min(8.8vw, 36px); height: min(8.8vw, 36px); }
   .nav-icon svg { width: 46%; height: 46%; }
